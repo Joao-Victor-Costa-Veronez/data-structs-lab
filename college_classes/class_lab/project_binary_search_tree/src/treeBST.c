@@ -306,51 +306,58 @@ int removeFusionBST(int key, BST *BSTPoint)
         {
             father->rightChild = NULL;
         }
+
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = NULL;
+        }
     }
     else if (auxPoint->leftChild != NULL && auxPoint->rightChild == NULL)
     {
-        father->rightChild = auxPoint->leftChild;
-    }
-    else if (auxPoint->leftChild == NULL && auxPoint->rightChild != NULL)
-    {
-        father->leftChild = auxPoint->rightChild;
-    }
-    else
-    {
-        nodeBST *predecessor = predecessorBST(auxPoint);
-
-        if (father->leftChild == auxPoint)
+        if (auxPoint == BSTPoint->root)
         {
-            father->leftChild = auxPoint->leftChild;
+            BSTPoint->root = auxPoint->leftChild;
         }
         else
         {
             father->rightChild = auxPoint->leftChild;
         }
+    }
+
+    else if (auxPoint->leftChild == NULL && auxPoint->rightChild != NULL)
+    {
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = auxPoint->rightChild;
+        }
+        else
+        {
+            father->leftChild = auxPoint->rightChild;
+        }
+    }
+    else
+    {
+        nodeBST *predecessor = predecessorBST(auxPoint);
+
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = auxPoint->leftChild;
+        }
+        else
+        {
+            if (father->leftChild == auxPoint)
+            {
+                father->leftChild = auxPoint->leftChild;
+            }
+            else
+            {
+                father->rightChild = auxPoint->leftChild;
+            }
+        }
 
         predecessor->rightChild = auxPoint->rightChild;
         auxPoint->rightChild = NULL;
     }
-
-    /*
-    if (key == BSTPoint->root->key)
-    {
-        nodeBST *auxPoint = BSTPoint->root;
-
-        if (BSTPoint->root->leftChild != NULL)
-        {
-            auxPoint = predecessorBST(BSTPoint->root);
-
-            auxPoint->rightChild = BSTPoint->root->rightChild;
-
-            auxPoint = BSTPoint->root;
-
-            BSTPoint->root = BSTPoint->root->leftChild;
-
-            free(auxPoint);
-        }
-    }
-    */
 
     free(auxPoint);
 
