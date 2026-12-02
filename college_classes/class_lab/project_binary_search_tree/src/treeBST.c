@@ -338,18 +338,17 @@ int removeFusionBST(int key, BST *BSTPoint)
 
     if (auxPoint->leftChild == NULL && auxPoint->rightChild == NULL)
     {
-        if (father->leftChild == auxPoint)
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = NULL;
+        }
+        else if (father->leftChild == auxPoint)
         {
             father->leftChild = NULL;
         }
         else
         {
             father->rightChild = NULL;
-        }
-
-        if (auxPoint == BSTPoint->root)
-        {
-            BSTPoint->root = NULL;
         }
     }
     else if (auxPoint->leftChild != NULL && auxPoint->rightChild == NULL)
@@ -414,8 +413,8 @@ int removeCopyBST(int key, BST *BSTPoint)
         return 0;
     }
 
-    nodeBST *father;
-    nodeBST *auxPoint = searchWithFatherBST(key, BSTPoint, &father);
+    nodeBST *auxPointFather;
+    nodeBST *auxPoint = searchWithFatherBST(key, BSTPoint, &auxPointFather);
 
     if (auxPoint == NULL)
     {
@@ -423,21 +422,13 @@ int removeCopyBST(int key, BST *BSTPoint)
         return 0;
     }
 
-    if (auxPoint->leftChild == NULL && auxPoint->rightChild == NULL)
-    {
-        if (father->leftChild == auxPoint)
-        {
-            father->leftChild = NULL;
-        }
-        else
-        {
-            father->rightChild = NULL;
-        }
+    nodeBST *predecessorFather;
+    nodeBST *predecessor = predecessorWithFatherBST(auxPoint, &predecessorFather);
 
-        if (auxPoint == BSTPoint->root)
-        {
-            BSTPoint->root = NULL;
-        }
+    if (auxPoint->leftChild != NULL && auxPoint->rightChild != NULL)
+    {
+        auxPoint->key = predecessor->key;
+        predecessorFather->rightChild = NULL;
     }
     else if (auxPoint->leftChild != NULL && auxPoint->rightChild == NULL)
     {
@@ -447,10 +438,9 @@ int removeCopyBST(int key, BST *BSTPoint)
         }
         else
         {
-            father->rightChild = auxPoint->leftChild;
+            auxPointFather->rightChild = auxPoint->leftChild;
         }
     }
-
     else if (auxPoint->leftChild == NULL && auxPoint->rightChild != NULL)
     {
         if (auxPoint == BSTPoint->root)
@@ -459,34 +449,26 @@ int removeCopyBST(int key, BST *BSTPoint)
         }
         else
         {
-            father->leftChild = auxPoint->rightChild;
+            auxPointFather->leftChild = auxPoint->rightChild;
         }
     }
     else
     {
-        nodeBST *predecessor = predecessorBST(auxPoint);
-
         if (auxPoint == BSTPoint->root)
         {
-            BSTPoint->root = auxPoint->leftChild;
+            BSTPoint->root = NULL;
+        }
+        else if (auxPointFather->leftChild == auxPoint)
+        {
+            auxPointFather->leftChild = NULL;
         }
         else
         {
-            if (father->leftChild == auxPoint)
-            {
-                father->leftChild = auxPoint->leftChild;
-            }
-            else
-            {
-                father->rightChild = auxPoint->leftChild;
-            }
+            auxPointFather->rightChild = NULL;
         }
-
-        predecessor->rightChild = auxPoint->rightChild;
-        auxPoint->rightChild = NULL;
     }
 
-    free(auxPoint);
+    free(predecessor);
 
     BSTPoint->nodesQuantity--;
 
