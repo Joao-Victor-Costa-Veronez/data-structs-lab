@@ -7,8 +7,8 @@
 // Declaring structs
 typedef struct BST
 {
-    nodeBST *root;
-    int nodesQuantity;
+    nodeBST *root;                   // Pointer to the root node
+    int nodesQuantity;               // Number of nodes in the BST
 } BST;
 
 // Declaring functions

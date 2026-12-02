@@ -103,6 +103,7 @@ void preRecOrderBST(BST *BSTPoint)
 
 void preAuxRecOrderBST(nodeBST *nodePoint)
 {
+    // Visit the left and right subtrees recursively
     if (nodePoint != NULL)
     {
         visitBST(nodePoint);
@@ -111,6 +112,7 @@ void preAuxRecOrderBST(nodeBST *nodePoint)
     }
 }
 
+// Function that shows a BST in the In-Order way
 void inRecOrderBST(BST *BSTPoint)
 {
     inAuxRecOrderBST(BSTPoint->root);
@@ -118,6 +120,7 @@ void inRecOrderBST(BST *BSTPoint)
 
 void inAuxRecOrderBST(nodeBST *nodePoint)
 {
+    // Visit the left subtree, the node, and the right subtree recursively
     if (nodePoint != NULL)
     {
         inAuxRecOrderBST(nodePoint->leftChild);
@@ -126,6 +129,7 @@ void inAuxRecOrderBST(nodeBST *nodePoint)
     }
 }
 
+// Function that shows a BST in the Post-Order way
 void posRecOrderBST(BST *BSTPoint)
 {
     posAuxRecOrderBST(BSTPoint->root);
@@ -133,6 +137,7 @@ void posRecOrderBST(BST *BSTPoint)
 
 void posAuxRecOrderBST(nodeBST *nodePoint)
 {
+    // Visit the left and right subtrees before the node
     if (nodePoint != NULL)
     {
         posAuxRecOrderBST(nodePoint->leftChild);
@@ -141,44 +146,60 @@ void posAuxRecOrderBST(nodeBST *nodePoint)
     }
 }
 
+// Function that shows a BST in the Width-Order way
 void widthBST(BST *nodePoint)
 {
+    // If the BST is empty
     if (nodePoint->nodesQuantity == 0)
     {
         printf("Empty BST");
     }
+    // Else
     else
     {
+        // Creating and initializing the auxiliary queue
         QueueBST *queue = createQueueBST();
         enqueueQueueBST(nodePoint->root, queue);
+
+        // Visit nodes level by level
         while (queue->size > 0)
         {
             nodeBST *node = peekQueueBST(queue);
             dequeueQueueBST(queue);
             visitBST(node);
+
+            // Add the left child to the queue
             if (node->leftChild != NULL)
             {
                 enqueueQueueBST(node->leftChild, queue);
             }
+
+            // Add the right child to the queue
             if (node->rightChild != NULL)
             {
                 enqueueQueueBST(node->rightChild, queue);
             }
         }
+
+        // Destroying the auxiliary queue
         destroyQueueBST(&queue);
     }
 }
 
+// Function that searches for a key in the BST
 nodeBST *searchBST(int key, BST *BSTPoint)
 {
+    // If the BST is empty
     if (BSTPoint->nodesQuantity == 0)
     {
         printf("It's impossible to search a key in an empty BST\n");
         return NULL;
     }
 
+    // Auxiliar pointer
     nodeBST *auxPoint = BSTPoint->root;
 
+    // Follow the left or right branch until finding the key
     while (auxPoint != NULL && auxPoint->key != key)
     {
         if (key < auxPoint->key)
@@ -194,18 +215,23 @@ nodeBST *searchBST(int key, BST *BSTPoint)
     return auxPoint;
 }
 
+// Function that searches for a key and keeps its father
 nodeBST *searchWithFatherBST(int key, BST *BSTPoint, nodeBST **fatherPointPoint)
 {
+    // Initialize the father pointer
     *fatherPointPoint = NULL;
 
+    // If the BST is empty
     if (BSTPoint->nodesQuantity == 0)
     {
         printf("It's impossible to search a key in an empty BST\n");
         return NULL;
     }
 
+    // Auxiliar pointer
     nodeBST *auxPoint = BSTPoint->root;
 
+    // Follow the left or right branch and keep the current father
     while (auxPoint != NULL && auxPoint->key != key)
     {
         if (key < auxPoint->key)
@@ -223,19 +249,24 @@ nodeBST *searchWithFatherBST(int key, BST *BSTPoint, nodeBST **fatherPointPoint)
     return auxPoint;
 }
 
+// Function that removes all nodes from the BST
 void cleansUpBST(BST *BSTPoint)
 {
+    // If the BST has nodes
     if (BSTPoint->nodesQuantity != 0)
     {
         cleansUpRecBST(BSTPoint->root);
 
+        // Reset BST values
         BSTPoint->nodesQuantity = 0;
         BSTPoint->root = NULL;
     }
 }
 
+// Recursive function that removes all nodes in a subtree
 void cleansUpRecBST(nodeBST *nodePoint)
 {
+    // Remove the children before the current node
     if (nodePoint != NULL)
     {
         cleansUpRecBST(nodePoint->leftChild);
@@ -244,6 +275,7 @@ void cleansUpRecBST(nodeBST *nodePoint)
     }
 }
 
+// Function that cleans and destroys the BST
 void destroyBST(BST **BSTPointPoint)
 {
     cleansUpBST(*BSTPointPoint);
@@ -251,12 +283,15 @@ void destroyBST(BST **BSTPointPoint)
     *BSTPointPoint = NULL;
 }
 
+// Function that returns the predecessor of a node
 nodeBST *predecessorBST(nodeBST *nodeBSTPoint)
 {
+    // If there is a left child
     if (nodeBSTPoint->leftChild != NULL)
     {
         nodeBSTPoint = nodeBSTPoint->leftChild;
 
+        // The predecessor is the greatest node in the left subtree
         while (nodeBSTPoint->rightChild != NULL)
         {
             nodeBSTPoint = nodeBSTPoint->rightChild;
@@ -266,15 +301,19 @@ nodeBST *predecessorBST(nodeBST *nodeBSTPoint)
     return nodeBSTPoint;
 }
 
+// Function that returns the predecessor and keeps its father
 nodeBST *predecessorWithFatherBST(nodeBST *nodeBSTPoint, nodeBST **fatherPointPoint)
 {
+    // Initialize the father pointer
     *fatherPointPoint = NULL;
 
+    // If there is a left child
     if (nodeBSTPoint->leftChild != NULL)
     {
         *fatherPointPoint = nodeBSTPoint;
         nodeBSTPoint = nodeBSTPoint->leftChild;
 
+        // The predecessor is the greatest node in the left subtree
         while (nodeBSTPoint->rightChild != NULL)
         {
             *fatherPointPoint = nodeBSTPoint;
@@ -285,12 +324,15 @@ nodeBST *predecessorWithFatherBST(nodeBST *nodeBSTPoint, nodeBST **fatherPointPo
     return nodeBSTPoint;
 }
 
+// Function that returns the successor of a node
 nodeBST *successorBST(nodeBST *nodeBSTPoint)
 {
+    // If there is a right child
     if (nodeBSTPoint->rightChild != NULL)
     {
         nodeBSTPoint = nodeBSTPoint->rightChild;
 
+        // The successor is the smallest node in the right subtree
         while (nodeBSTPoint->leftChild != NULL)
         {
             nodeBSTPoint = nodeBSTPoint->leftChild;
@@ -300,15 +342,19 @@ nodeBST *successorBST(nodeBST *nodeBSTPoint)
     return nodeBSTPoint;
 }
 
+// Function that returns the successor and keeps its father
 nodeBST *successorWithFatherBST(nodeBST *nodeBSTPoint, nodeBST **fatherPointPoint)
 {
+    // Initialize the father pointer
     *fatherPointPoint = NULL;
 
+    // If there is a right child
     if (nodeBSTPoint->rightChild != NULL)
     {
         *fatherPointPoint = nodeBSTPoint;
         nodeBSTPoint = nodeBSTPoint->rightChild;
 
+        // The successor is the smallest node in the right subtree
         while (nodeBSTPoint->leftChild != NULL)
         {
             *fatherPointPoint = nodeBSTPoint;
@@ -319,23 +365,28 @@ nodeBST *successorWithFatherBST(nodeBST *nodeBSTPoint, nodeBST **fatherPointPoin
     return nodeBSTPoint;
 }
 
+// Function that removes a node using the fusion method
 int removeFusionBST(int key, BST *BSTPoint)
 {
+    // If the BST is empty
     if (BSTPoint->nodesQuantity == 0)
     {
         printf("It's impossible to remove a node from an empty BST\n");
         return 0;
     }
 
+    // Searching for the node and its father
     nodeBST *father;
     nodeBST *auxPoint = searchWithFatherBST(key, BSTPoint, &father);
 
+    // If the key was not found
     if (auxPoint == NULL)
     {
         printf("Key wasn't found in BST\n");
         return 0;
     }
 
+    // If the node has no children
     if (auxPoint->leftChild == NULL && auxPoint->rightChild == NULL)
     {
         if (auxPoint == BSTPoint->root)
@@ -351,6 +402,7 @@ int removeFusionBST(int key, BST *BSTPoint)
             father->rightChild = NULL;
         }
     }
+    // Else if the node has only a left child
     else if (auxPoint->leftChild != NULL && auxPoint->rightChild == NULL)
     {
         if (auxPoint == BSTPoint->root)
@@ -363,6 +415,7 @@ int removeFusionBST(int key, BST *BSTPoint)
         }
     }
 
+    // Else if the node has only a right child
     else if (auxPoint->leftChild == NULL && auxPoint->rightChild != NULL)
     {
         if (auxPoint == BSTPoint->root)
@@ -374,10 +427,13 @@ int removeFusionBST(int key, BST *BSTPoint)
             father->leftChild = auxPoint->rightChild;
         }
     }
+    // Else
     else
     {
+        // Finding the predecessor
         nodeBST *predecessor = predecessorBST(auxPoint);
 
+        // Updating the root or its father
         if (auxPoint == BSTPoint->root)
         {
             BSTPoint->root = auxPoint->leftChild;
@@ -394,42 +450,52 @@ int removeFusionBST(int key, BST *BSTPoint)
             }
         }
 
+        // Joining the right subtree to the predecessor
         predecessor->rightChild = auxPoint->rightChild;
         auxPoint->rightChild = NULL;
     }
 
+    // Releasing the removed node
     free(auxPoint);
 
+    // Decreasing the node quantity
     BSTPoint->nodesQuantity--;
 
     return 1;
 }
 
+// Function that removes a node using the copy method
 int removeCopyBST(int key, BST *BSTPoint)
 {
+    // If the BST is empty
     if (BSTPoint->nodesQuantity == 0)
     {
         printf("It's impossible to remove a node from an empty BST\n");
         return 0;
     }
 
+    // Searching for the node and its father
     nodeBST *auxPointFather;
     nodeBST *auxPoint = searchWithFatherBST(key, BSTPoint, &auxPointFather);
 
+    // If the key was not found
     if (auxPoint == NULL)
     {
         printf("Key wasn't found in BST\n");
         return 0;
     }
 
+    // Finding the predecessor and its father
     nodeBST *predecessorFather;
     nodeBST *predecessor = predecessorWithFatherBST(auxPoint, &predecessorFather);
 
+    // If the node has two children
     if (auxPoint->leftChild != NULL && auxPoint->rightChild != NULL)
     {
         auxPoint->key = predecessor->key;
         predecessorFather->rightChild = NULL;
     }
+    // Else if the node has only a left child
     else if (auxPoint->leftChild != NULL && auxPoint->rightChild == NULL)
     {
         if (auxPoint == BSTPoint->root)
@@ -441,6 +507,7 @@ int removeCopyBST(int key, BST *BSTPoint)
             auxPointFather->rightChild = auxPoint->leftChild;
         }
     }
+    // Else if the node has only a right child
     else if (auxPoint->leftChild == NULL && auxPoint->rightChild != NULL)
     {
         if (auxPoint == BSTPoint->root)
@@ -452,6 +519,7 @@ int removeCopyBST(int key, BST *BSTPoint)
             auxPointFather->leftChild = auxPoint->rightChild;
         }
     }
+    // Else
     else
     {
         if (auxPoint == BSTPoint->root)
@@ -468,8 +536,10 @@ int removeCopyBST(int key, BST *BSTPoint)
         }
     }
 
+    // Releasing the predecessor
     free(predecessor);
 
+    // Decreasing the node quantity
     BSTPoint->nodesQuantity--;
 
     return 1;

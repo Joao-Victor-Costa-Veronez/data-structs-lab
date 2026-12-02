@@ -8,9 +8,9 @@
 // Declaring structs
 typedef struct nodeBST
 {
-    int key;
-    struct nodeBST *leftChild;
-    struct nodeBST *rightChild;
+    int key;                         // Value stored in the node
+    struct nodeBST *leftChild;       // Pointer to the left child
+    struct nodeBST *rightChild;      // Pointer to the right child
 } nodeBST;
 
 // Declaring functions
