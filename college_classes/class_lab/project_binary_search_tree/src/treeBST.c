@@ -253,30 +253,70 @@ void destroyBST(BST **BSTPointPoint)
 
 nodeBST *predecessorBST(nodeBST *nodeBSTPoint)
 {
-    nodeBST *auxPoint = nodeBSTPoint;
-
-    auxPoint = auxPoint->leftChild;
-
-    while (auxPoint->rightChild != NULL)
+    if (nodeBSTPoint->leftChild != NULL)
     {
-        auxPoint = auxPoint->rightChild;
+        nodeBSTPoint = nodeBSTPoint->leftChild;
+
+        while (nodeBSTPoint->rightChild != NULL)
+        {
+            nodeBSTPoint = nodeBSTPoint->rightChild;
+        }
     }
 
-    return auxPoint;
+    return nodeBSTPoint;
+}
+
+nodeBST *predecessorWithFatherBST(nodeBST *nodeBSTPoint, nodeBST **fatherPointPoint)
+{
+    *fatherPointPoint = NULL;
+
+    if (nodeBSTPoint->leftChild != NULL)
+    {
+        *fatherPointPoint = nodeBSTPoint;
+        nodeBSTPoint = nodeBSTPoint->leftChild;
+
+        while (nodeBSTPoint->rightChild != NULL)
+        {
+            *fatherPointPoint = nodeBSTPoint;
+            nodeBSTPoint = nodeBSTPoint->rightChild;
+        }
+    }
+
+    return nodeBSTPoint;
 }
 
 nodeBST *successorBST(nodeBST *nodeBSTPoint)
 {
-    nodeBST *auxPoint = nodeBSTPoint;
-
-    auxPoint = auxPoint->rightChild;
-
-    while (auxPoint->leftChild != NULL)
+    if (nodeBSTPoint->rightChild != NULL)
     {
-        auxPoint = auxPoint->leftChild;
+        nodeBSTPoint = nodeBSTPoint->rightChild;
+
+        while (nodeBSTPoint->leftChild != NULL)
+        {
+            nodeBSTPoint = nodeBSTPoint->leftChild;
+        }
     }
 
-    return auxPoint;
+    return nodeBSTPoint;
+}
+
+nodeBST *successorWithFatherBST(nodeBST *nodeBSTPoint, nodeBST **fatherPointPoint)
+{
+    *fatherPointPoint = NULL;
+
+    if (nodeBSTPoint->rightChild != NULL)
+    {
+        *fatherPointPoint = nodeBSTPoint;
+        nodeBSTPoint = nodeBSTPoint->rightChild;
+
+        while (nodeBSTPoint->leftChild != NULL)
+        {
+            *fatherPointPoint = nodeBSTPoint;
+            nodeBSTPoint = nodeBSTPoint->leftChild;
+        }
+    }
+
+    return nodeBSTPoint;
 }
 
 int removeFusionBST(int key, BST *BSTPoint)
@@ -368,6 +408,89 @@ int removeFusionBST(int key, BST *BSTPoint)
 
 int removeCopyBST(int key, BST *BSTPoint)
 {
+    if (BSTPoint->nodesQuantity == 0)
+    {
+        printf("It's impossible to remove a node from an empty BST\n");
+        return 0;
+    }
+
+    nodeBST *father;
+    nodeBST *auxPoint = searchWithFatherBST(key, BSTPoint, &father);
+
+    if (auxPoint == NULL)
+    {
+        printf("Key wasn't found in BST\n");
+        return 0;
+    }
+
+    if (auxPoint->leftChild == NULL && auxPoint->rightChild == NULL)
+    {
+        if (father->leftChild == auxPoint)
+        {
+            father->leftChild = NULL;
+        }
+        else
+        {
+            father->rightChild = NULL;
+        }
+
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = NULL;
+        }
+    }
+    else if (auxPoint->leftChild != NULL && auxPoint->rightChild == NULL)
+    {
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = auxPoint->leftChild;
+        }
+        else
+        {
+            father->rightChild = auxPoint->leftChild;
+        }
+    }
+
+    else if (auxPoint->leftChild == NULL && auxPoint->rightChild != NULL)
+    {
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = auxPoint->rightChild;
+        }
+        else
+        {
+            father->leftChild = auxPoint->rightChild;
+        }
+    }
+    else
+    {
+        nodeBST *predecessor = predecessorBST(auxPoint);
+
+        if (auxPoint == BSTPoint->root)
+        {
+            BSTPoint->root = auxPoint->leftChild;
+        }
+        else
+        {
+            if (father->leftChild == auxPoint)
+            {
+                father->leftChild = auxPoint->leftChild;
+            }
+            else
+            {
+                father->rightChild = auxPoint->leftChild;
+            }
+        }
+
+        predecessor->rightChild = auxPoint->rightChild;
+        auxPoint->rightChild = NULL;
+    }
+
+    free(auxPoint);
+
+    BSTPoint->nodesQuantity--;
+
+    return 1;
 }
 
 void _writeDotNodes(nodeBST *node, FILE *file, int *nullCount)
